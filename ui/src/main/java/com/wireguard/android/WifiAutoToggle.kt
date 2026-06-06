@@ -25,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -37,11 +38,19 @@ object WifiAutoToggle {
     private var weTurnedTunnelsOff = false
     private var currentSsid: String? = null
     private var targetSsidCache: String? = null
+    private var pollingJob: kotlinx.coroutines.Job? = null
     private val lock = Any()
 
     fun monitorForWifiChanges() {
         Log.i(TAG, "Initializing WiFi auto-toggle monitor")
         applicationScope.launch {
+            val persisted = UserKnobs.wifiAutoToggleTurnedOff.first()
+            synchronized(lock) {
+                weTurnedTunnelsOff = persisted
+                if (persisted) {
+                    Log.i(TAG, "Restored persisted state: weTurnedOff=true (process was restarted while tunnels were off)")
+                }
+            }
             UserKnobs.wifiAutoToggleEnabled
                 .combine(UserKnobs.wifiAutoToggleSsid) { enabled, ssid -> Pair(enabled, ssid) }
                 .collect { (enabled, ssid) ->
@@ -182,6 +191,27 @@ object WifiAutoToggle {
         } catch (e: Throwable) {
             Log.e(TAG, "Failed to register WifiStateReceiver", e)
         }
+
+        pollingJob = applicationScope.launch {
+            while (true) {
+                delay(5000)
+                val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+                @Suppress("DEPRECATION")
+                val info = wifiManager.connectionInfo
+                val ssid = info?.ssid
+                val bssid = info?.bssid
+                val turnedOff = synchronized(lock) { weTurnedTunnelsOff }
+                Log.d(TAG, "poll: ssid=$ssid, bssid=$bssid, weTurnedOff=$turnedOff")
+                if (ssid != null && ssid != "<unknown ssid>") {
+                    evaluateSsid(ssid, targetSsid)
+                } else if ((ssid == null || ssid == "<unknown ssid>") && bssid == null) {
+                    if (turnedOff) {
+                        Log.i(TAG, "poll: WiFi disconnected, turning tunnels ON")
+                        turnTunnelsOn()
+                    }
+                }
+            }
+        }
     }
 
     private fun evaluateSsid(detectedSsid: String, targetSsid: String) {
@@ -223,6 +253,12 @@ object WifiAutoToggle {
                 Log.e(TAG, "Failed to unregister WifiStateReceiver", e)
             }
             wifiStateReceiver = null
+        }
+
+        pollingJob?.let {
+            it.cancel()
+            pollingJob = null
+            Log.i(TAG, "Polling job cancelled")
         }
 
         synchronized(lock) {
@@ -337,6 +373,7 @@ object WifiAutoToggle {
                     }.awaitAll()
                 }
                 UserKnobs.setRunningTunnels(runningTunnelNames)
+                UserKnobs.setWifiAutoToggleTurnedOff(true)
                 synchronized(lock) { weTurnedTunnelsOff = true }
                 Log.i(TAG, "All running tunnels turned off, saved state: $runningTunnelNames")
             } catch (e: Throwable) {
@@ -354,6 +391,7 @@ object WifiAutoToggle {
                 val savedTunnels = UserKnobs.runningTunnels.first()
                 Log.d(TAG, "turnTunnelsOn: saved tunnels in DataStore = $savedTunnels")
                 tunnelManager.restoreState(true)
+                UserKnobs.setWifiAutoToggleTurnedOff(false)
                 synchronized(lock) {
                     weTurnedTunnelsOff = false
                     currentSsid = null

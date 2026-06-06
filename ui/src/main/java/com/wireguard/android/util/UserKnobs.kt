@@ -145,4 +145,19 @@ object UserKnobs {
                 it[WIFI_AUTO_TOGGLE_SSID] = ssid
         }
     }
+
+    private val WIFI_AUTO_TOGGLE_TURNED_OFF = booleanPreferencesKey("wifi_auto_toggle_turned_off")
+    val wifiAutoToggleTurnedOff: Flow<Boolean>
+        get() = Application.getPreferencesDataStore().data.map {
+            it[WIFI_AUTO_TOGGLE_TURNED_OFF] ?: false
+        }
+
+    suspend fun setWifiAutoToggleTurnedOff(turnedOff: Boolean) {
+        Application.getPreferencesDataStore().edit {
+            if (!turnedOff)
+                it.remove(WIFI_AUTO_TOGGLE_TURNED_OFF)
+            else
+                it[WIFI_AUTO_TOGGLE_TURNED_OFF] = true
+        }
+    }
 }

@@ -39,12 +39,21 @@ Reading the WiFi SSID on modern Android requires the Location permission. The ap
 - `ACCESS_WIFI_STATE` — read WiFi state and scan results
 - `ACCESS_FINE_LOCATION` (Android 10+) — required by Android to read the WiFi SSID
 - `ACCESS_COARSE_LOCATION` — additional fallback for scan results
+- `ACCESS_BACKGROUND_LOCATION` (Android 10+) — required to read WiFi SSID when the app is not in the foreground
 
 **Notes**
 
 - When a WireGuard tunnel is currently UP, the active network transport is reported as VPN, which blocks method 1. Methods 2 and 3 are used as fallback in this scenario.
 - The app remembers which tunnels were running before disconnecting them. If no tunnels were active when you connected to the trusted WiFi, nothing is restored upon leaving.
-- The feature is designed to minimize battery impact: it does not use periodic polling and relies on system events for state changes.
+- A periodic polling fallback (every 5 seconds) is included for restrictive OEM ROMs that suppress system callbacks and block SSID reading in the background.
+
+**ColorOS / Oppo / Realme Restrictions**
+
+ColorOS aggressively blocks WiFi SSID reading for background apps regardless of permissions. To make WiFi Auto-Toggle work reliably on these devices:
+
+1. Grant **"Allow all the time"** location permission (not just "While using the app")
+2. Disable **battery optimization** for WireGuard in system settings (set to "Don't optimize" or "No restrictions")
+3. Some builds may still require manually opening the app occasionally to refresh the WiFi state
 
 ## Building
 
