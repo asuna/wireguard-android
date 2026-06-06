@@ -118,7 +118,7 @@ object WifiAutoToggle {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val wifiInfo = capabilities.transportInfo as? WifiInfo ?: return null
             val ssid = wifiInfo.ssid
-            if (ssid == null || ssid == WifiInfo.UNKNOWN_SSID) return null
+            if (ssid == null || ssid == "<unknown ssid>") return null
             return ssid
         } else {
             @Suppress("DEPRECATION")
@@ -128,7 +128,7 @@ object WifiAutoToggle {
             val info = wifiManager.connectionInfo ?: return null
             @Suppress("DEPRECATION")
             val ssid = info.ssid
-            if (ssid == null || ssid == WifiInfo.UNKNOWN_SSID) return null
+            if (ssid == null || ssid == "<unknown ssid>") return null
             return ssid
         }
     }

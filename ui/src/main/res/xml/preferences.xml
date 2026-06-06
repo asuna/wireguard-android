@@ -45,4 +45,20 @@
         android:summaryOn="@string/allow_remote_control_intents_summary_on"
         android:title="@string/allow_remote_control_intents_title" />
     <com.wireguard.android.preference.DonatePreference android:singleLineTitle="false" />
+    <PreferenceCategory android:title="@string/wifi_auto_toggle_category">
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="wifi_auto_toggle_enabled"
+            android:singleLineTitle="false"
+            android:summaryOff="@string/wifi_auto_toggle_summary_off"
+            android:summaryOn="@string/wifi_auto_toggle_summary_on"
+            android:title="@string/wifi_auto_toggle_title" />
+        <EditTextPreference
+            android:key="wifi_auto_toggle_ssid"
+            android:singleLineTitle="false"
+            android:summary="@string/wifi_auto_toggle_ssid_summary"
+            android:title="@string/wifi_auto_toggle_ssid_title"
+            android:dialogTitle="@string/wifi_auto_toggle_ssid_dialog_title"
+            android:dependency="wifi_auto_toggle_enabled" />
+    </PreferenceCategory>
 </androidx.preference.PreferenceScreen>

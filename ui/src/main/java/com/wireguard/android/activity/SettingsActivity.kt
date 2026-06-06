@@ -5,15 +5,21 @@
 package com.wireguard.android.activity
 
 import android.content.Intent
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.commit
 import androidx.lifecycle.lifecycleScope
+import androidx.preference.CheckBoxPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.wireguard.android.Application
@@ -48,6 +54,17 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     class SettingsFragment : PreferenceFragmentCompat() {
+        private val requestPermissionLauncher = registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { isGranted ->
+            val wifiToggle = findPreference<CheckBoxPreference>("wifi_auto_toggle_enabled")
+            if (isGranted) {
+                wifiToggle?.isChecked = true
+            } else {
+                wifiToggle?.isChecked = false
+                Toast.makeText(requireContext(), R.string.wifi_auto_toggle_location_permission_denied, Toast.LENGTH_LONG).show()
+            }
+        }
 
         // Since this is pretty much abandoned by androidx, it never got updated for proper EdgeToEdge support,
         // which is enabled everywhere for API 35. So handle the insets manually here.
@@ -107,6 +124,21 @@ class SettingsActivity : AppCompatActivity() {
                 }
             } else {
                 kernelModuleEnabler?.parent?.removePreference(kernelModuleEnabler)
+            }
+            val wifiToggle = preferenceManager.findPreference<CheckBoxPreference>("wifi_auto_toggle_enabled")
+            wifiToggle?.setOnPreferenceChangeListener { _, newValue ->
+                if (newValue as Boolean && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION)
+                        != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        requestPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+                        false
+                    } else {
+                        true
+                    }
+                } else {
+                    true
+                }
             }
         }
     }

@@ -117,6 +117,7 @@ class Application : android.app.Application() {
             }
         }
         Updater.monitorForUpdates()
+        WifiAutoToggle.monitorForWifiChanges()
 
         if (BuildConfig.DEBUG) {
             StrictMode.setVmPolicy(VmPolicy.Builder().detectAll().penaltyLog().build())
