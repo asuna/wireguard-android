@@ -118,4 +118,31 @@ object UserKnobs {
                 it[UPDATER_NEWER_VERSION_CONSENTED] = newerVersionConsented
         }
     }
+
+    private val WIFI_AUTO_TOGGLE_ENABLED = booleanPreferencesKey("wifi_auto_toggle_enabled")
+    val wifiAutoToggleEnabled: Flow<Boolean>
+        get() = Application.getPreferencesDataStore().data.map {
+            it[WIFI_AUTO_TOGGLE_ENABLED] ?: false
+        }
+
+    suspend fun setWifiAutoToggleEnabled(enabled: Boolean) {
+        Application.getPreferencesDataStore().edit {
+            it[WIFI_AUTO_TOGGLE_ENABLED] = enabled
+        }
+    }
+
+    private val WIFI_AUTO_TOGGLE_SSID = stringPreferencesKey("wifi_auto_toggle_ssid")
+    val wifiAutoToggleSsid: Flow<String?>
+        get() = Application.getPreferencesDataStore().data.map {
+            it[WIFI_AUTO_TOGGLE_SSID]
+        }
+
+    suspend fun setWifiAutoToggleSsid(ssid: String?) {
+        Application.getPreferencesDataStore().edit {
+            if (ssid == null)
+                it.remove(WIFI_AUTO_TOGGLE_SSID)
+            else
+                it[WIFI_AUTO_TOGGLE_SSID] = ssid
+        }
+    }
 }

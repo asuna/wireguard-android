@@ -260,4 +260,13 @@
     <string name="biometric_prompt_private_key_title">Authenticate to view private key</string>
     <string name="biometric_auth_error">Authentication failure</string>
     <string name="biometric_auth_error_reason">Authentication failure: %s</string>
+    <!-- WiFi auto-toggle -->
+    <string name="wifi_auto_toggle_category">WiFi auto-toggle</string>
+    <string name="wifi_auto_toggle_title">Auto-toggle tunnels on WiFi</string>
+    <string name="wifi_auto_toggle_summary_off">Tunnels will not be toggled based on WiFi</string>
+    <string name="wifi_auto_toggle_summary_on">Tunnels auto-toggle when connecting/disconnecting from trusted WiFi</string>
+    <string name="wifi_auto_toggle_ssid_title">Trusted WiFi SSID</string>
+    <string name="wifi_auto_toggle_ssid_summary">Tunnels turn OFF on this WiFi, ON when leaving</string>
+    <string name="wifi_auto_toggle_ssid_dialog_title">Enter WiFi SSID</string>
+    <string name="wifi_auto_toggle_location_permission_denied">Location permission is required to read WiFi network name</string>
 </resources>
